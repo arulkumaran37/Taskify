@@ -16,7 +16,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
     if (taskToEdit) {
       setTask({
         ...taskToEdit,
-        important: taskToEdit.important === 'Yes', // Ensure the checkbox reflects the correct state
+        important: taskToEdit.important === 'Yes', 
         dueDate: taskToEdit.dueDate || '',
         dueTime: taskToEdit.dueTime || '',
       });
@@ -33,13 +33,13 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Only show toast if all required fields are filled
+
     if (task.title.trim() && task.description.trim() && task.status && task.dueDate && task.dueTime) {
       onTaskCreate({ ...task, important: task.important ? "Yes" : "No" });
       updatePop();
       onClose();
     }
-    // else do nothing (no toast)
+ 
   };
 
   const handleClickOutside = (e) => {
@@ -94,7 +94,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
 
           <div className="absolute right-3">
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col flex-1">
+            <div className="flex flex-col">
               <label htmlFor="dueDate" className="font-semibold text-2xl mb-2">Due Date:</label>
               <input
                 type="date"
@@ -103,7 +103,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
                 value={task.dueDate}
                 onChange={handleInputChange}
                 required
-                className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="border border-gray-300 bg-[#3351fa8f] rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
             <div className="flex flex-col flex-1">
@@ -115,11 +115,12 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
                 value={task.dueTime}
                 onChange={handleInputChange}
                 required
-                className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                defaultValue={task.dueTime}
+                className="mb-4 border border-gray-300 bg-[#3351fa8f] rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
           </div>
-          <label className="font-semibold">Status:</label>
+          <label className="font-semibold text-2xl mt-5">Status:</label>
           <div className="flex gap-4 items-center">
             <input
               type="radio"

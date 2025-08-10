@@ -55,7 +55,7 @@ function Navbar() {
           />
         </div>
         <div className="relative flex items-center space-x-4">
-          <button onClick={() => setShowPopup(true)} className="bg-[#546FFF] rounded-3xl text-white p-2 flex items-center space-x-2">
+          <button onClick={() => setShowPopup(true)} className="bg-[#546FFF] hover:cursor-pointer hover:bg-[#6d83ff] rounded-3xl text-white p-2 flex items-center space-x-2">
             <IoAddCircleSharp className="text-white text-xl" />
             <span>Add New</span>
           </button>
