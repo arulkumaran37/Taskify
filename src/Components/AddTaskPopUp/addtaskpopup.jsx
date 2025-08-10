@@ -63,10 +63,11 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
   };
 
   return (
-    <div className="fixed flex items-center justify-center">
-      <div ref={popupRef} className="bg-white rounded-lg shadow-lg p-7 w-100">
+    <div className="fixed justify-center items-center flex overflow-x-hidden inset-0 z-50">
+    <div className="relative">
+      <div ref={popupRef} className="bg-white rounded-lg shadow-lg p-7 w-170 h-110">
         <h1 className="text-3xl text-[#546FFF] font-semibold mb-10">Create <span className="text-black font-semibold">Task</span></h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="grid gap-2">
           <label htmlFor="title" className="font-semibold text-2xl">
             Task Title
           </label>
@@ -77,7 +78,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
             value={task.title}
             onChange={handleInputChange}
             required
-            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className=" border-[#546FFF] border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 w-1/2"
           />
           <label htmlFor="description" className="font-semibold">
             Description:
@@ -88,11 +89,13 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
             value={task.description}
             onChange={handleInputChange}
             required
-            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+            className="border-[#546FFF] border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none w-1/2 h-34"
           />
-          <div className="flex gap-4">
+
+          <div className="absolute right-3">
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col flex-1">
-              <label htmlFor="dueDate" className="font-semibold">Due Date:</label>
+              <label htmlFor="dueDate" className="font-semibold text-2xl mb-2">Due Date:</label>
               <input
                 type="date"
                 id="dueDate"
@@ -104,7 +107,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
               />
             </div>
             <div className="flex flex-col flex-1">
-              <label htmlFor="dueTime" className="font-semibold">Due Time:</label>
+              <label htmlFor="dueTime" className="font-semibold text-2xl mb-2">Due Time:</label>
               <input
                 type="time"
                 id="dueTime"
@@ -169,8 +172,10 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
               {taskToEdit ? "Update" : "Create"}
             </button>
           </div>
+          </div>
         </form>
       </div>
+    </div>
     </div>
   );
 };

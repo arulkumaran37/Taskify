@@ -65,7 +65,7 @@ function Navbar() {
       </div>
       {showPopup && (
         <AddTaskPopup
-          onClose={() => setShowPopup(false)}
+           onClose={() => setShowPopup(false)}
           onTaskCreate={() => setShowPopup(false)}
         />
       )}
