@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: 'arulkumaran37/arulkumaran37.github.io/taskify/',
+  base: 'https://arulkumaran37.github.io/Taskify/',
 })
