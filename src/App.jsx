@@ -9,22 +9,21 @@ import './App.css'
 
 function App() {
   return (
-    <>
-      <NavBar />
-      <div className="flex">
-     <Sidebar />
-        <div className="ml-64 p-4 ">
+    <div className="flex">
+      <Sidebar />
+        <NavBar />
+        <main className="pt-20 pl-90 ml-0 p-4">
           <Routes>
+
+            <Route path='/' element={<Home />} />
             <Route path='/home' element={<Home />} />
             <Route path='/completed' element={<Completed />} />
             <Route path='/alltasks' element={<Alltasks />} />
             <Route path='/important' element={<Important />} />
           </Routes>
-        </div>
-      </div>
-    </>
-  )
-
+        </main>
+    </div>
+  );
 }
 
 export default App

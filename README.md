@@ -18,7 +18,7 @@
 ## 🛠️ Technologies Used
 
 - **Frontend:** HTML5, CSS3, JavaScript, React
-- **Authentication:** JWT / OAuth (if applicable)
+- **Authentication:** JWT / OAuth 
 
 
 ---

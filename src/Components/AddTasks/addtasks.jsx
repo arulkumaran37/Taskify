@@ -1,13 +1,33 @@
+import React, { useState } from 'react';
+import AddTaskPopup from '../AddTaskPopUp/addtaskpopup.jsx';
 
+const AddTask = ({ onTaskCreate }) => {
+  const [showPopup, setShowPopup] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-const AddTasks = () => {
+  const togglePopup = () => {
+    setShowPopup(!showPopup);
+  };
+
+  const handleClose = () => {
+    setShowPopup(false);
+  };
+
+  const handleTaskCreate = (newTask) => {
+    onTaskCreate(newTask);
+    setShowSuccessMessage(true);
+    console.log('Task created:', newTask);
+  };
 
   return (
-    <div className="h-100vh w-150vw ">
-      <h1>CREATE TASK</h1>
-      <button onClick={handleAddTask} className="">Add Task</button>
+    <div className='addtask'>
+      {showPopup && <AddTaskPopup onClose={handleClose} onTaskCreate={handleTaskCreate} />}
+      <button onClick={togglePopup} className='bg-amber-500'>Add Task</button>
+      {showSuccessMessage && (
+        <p>Task has been successfully created!</p>
+      )}
     </div>
   );
 };
 
-export default AddTasks;
+export default AddTask;
