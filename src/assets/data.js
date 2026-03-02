@@ -1,18 +1,26 @@
-export const data = [
+const data = [
     { 
         id: 1, 
         title: 'Task 1', 
         description: 'Description for Task 1', 
-        status: 'Completed', 
-        important: 'Yes' 
+        status: 'Inprogress', 
+        important: 'Yes',
+        dueDate: '2025-08-30',
+        dueTime: '14:00',
     },
     { 
         id: 2,
         title: 'Task 2', 
         description: 'Description for Task 2', 
-        status: 'Inprogress',
-        important: 'No' 
+        status: 'Completed',
+        important: 'No',
+        dueDate: '2025-08-30',
+        dueTime: '14:00',
     },
+];
+
+export default data;
+
     // { 
     //     id: 3, 
     //     title: 'Task 3', 
@@ -41,7 +49,3 @@ export const data = [
     //     status: 'Completed', 
     //     important: 'Yes' 
     // },
-
-];
-
-export default data;

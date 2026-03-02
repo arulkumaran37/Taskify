@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 
 const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
   const [task, setTask] = useState({
     title: '',
     description: '',
-    status: '',
-    important: false, // Default to false
+    status: 'Inprogress',
+    important: false, 
     dueDate: '',
     dueTime: '',
   });
@@ -32,15 +32,20 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
   };
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (task.title.trim() && task.description.trim() && task.status && task.dueDate && task.dueTime) {
-      onTaskCreate({ ...task, important: task.important ? "Yes" : "No" });
-      updatePop();
-      onClose();
-    }
- 
-  };
+  if (task.title && task.description && task.dueDate && task.dueTime) {
+    onTaskCreate({
+      ...task,
+      important: task.important ? "Yes" : "No",
+      notified: taskToEdit ? taskToEdit.notified : false, // 👈 keep notified status
+    });
+    updatePop();
+    onClose();
+  }
+};
+
+
 
   const handleClickOutside = (e) => {
     if (popupRef.current && !popupRef.current.contains(e.target)) {
@@ -65,7 +70,7 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
   return (
     <div className="fixed justify-center items-center flex overflow-x-hidden inset-0 z-50">
     <div className="relative">
-      <div ref={popupRef} className="bg-white rounded-lg shadow-lg p-7 w-170 h-110">
+      <div ref={popupRef} className="bg-[#caddff] rounded-lg shadow-lg p-7 w-170 h-110">
         <h1 className="text-3xl text-[#546FFF] font-semibold mb-10">Create <span className="text-black font-semibold">Task</span></h1>
         <form onSubmit={handleSubmit} className="grid gap-2">
           <label htmlFor="title" className="font-semibold text-2xl">
@@ -92,9 +97,9 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
             className="border-[#546FFF] border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none w-1/2 h-34"
           />
 
-          <div className="absolute right-3">
+          <div className="absolute right-20">
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col">
+            <div className="flex flex-col w-50">
               <label htmlFor="dueDate" className="font-semibold text-2xl mb-2">Due Date:</label>
               <input
                 type="date"
@@ -102,7 +107,6 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
                 name="dueDate"
                 value={task.dueDate}
                 onChange={handleInputChange}
-                required
                 className="border border-gray-300 bg-[#3351fa8f] rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
@@ -114,13 +118,15 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
                 name="dueTime"
                 value={task.dueTime}
                 onChange={handleInputChange}
-                required
-                defaultValue={task.dueTime}
                 className="mb-4 border border-gray-300 bg-[#3351fa8f] rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
           </div>
-          <label className="font-semibold text-2xl mt-5">Status:</label>
+
+
+          { taskToEdit && (
+          <div className="  ">
+          <label className="font-semibold text-2xl mt-5">Status:</label> 
           <div className="flex gap-4 items-center">
             <input
               type="radio"
@@ -147,6 +153,9 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
             />
             <label htmlFor="inprogress">In Progress</label>
           </div>
+                      </div>
+            )}
+
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -159,6 +168,9 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
             <label htmlFor="important">Important</label>
           </div>
           <div className="flex justify-end gap-3 mt-4">
+
+
+
             <button
               type="button"
               className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold"

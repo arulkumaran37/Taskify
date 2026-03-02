@@ -4,7 +4,6 @@ import TaskBg from '../../assets/task.png'
 import { IoAddCircleSharp } from "react-icons/io5";
 const AddTask = ({ onTaskCreate }) => {
   const [showPopup, setShowPopup] = useState(false);
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   const togglePopup = () => {
     setShowPopup(!showPopup);
@@ -16,8 +15,8 @@ const AddTask = ({ onTaskCreate }) => {
 
   const handleTaskCreate = (newTask) => {
     onTaskCreate(newTask);
-    setShowSuccessMessage(true);
     console.log('Task created:', newTask);
+    
   };
 
   return (
@@ -31,9 +30,7 @@ const AddTask = ({ onTaskCreate }) => {
         </button>
 
       </div>
-      {showSuccessMessage && (
-        <p>Task has been successfully created!</p>
-      )}
+
     </div>
   );
 };
