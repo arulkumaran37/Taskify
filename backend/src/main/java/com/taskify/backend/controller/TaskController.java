@@ -68,6 +68,12 @@ public class TaskController {
         return taskService.updateTask(id, request);
     }
 
+    @PostMapping("/{id}/duplicate")
+    public ResponseEntity<Task> duplicateTask(@PathVariable Long id) {
+        Task copy = taskService.duplicateTask(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(copy);
+    }
+
     @PatchMapping("/{id}/toggle-complete")
     public Task toggleComplete(@PathVariable Long id) {
         return taskService.toggleComplete(id);

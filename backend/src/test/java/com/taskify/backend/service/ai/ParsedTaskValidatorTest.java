@@ -226,6 +226,64 @@ class ParsedTaskValidatorTest {
     }
 
     @Test
+    void collapsesWhitespaceInDescription() {
+        String json = """
+            {
+              "title": "Submit report",
+              "description": "Submit the report\\n  before the deadline.",
+              "category": "Work",
+              "important": true,
+              "dueDate": "2026-12-25",
+              "dueTime": "17:00"
+            }
+            """;
+
+        ParsedTaskResponse result = validator.validateAndNormalize(json, morningNow, CATEGORIES);
+
+        assertEquals("Submit the report before the deadline.", result.getDescription());
+    }
+
+    @Test
+    void truncatesDescriptionOver150CharactersAtWordBoundary() {
+        String longDescription = "Prepare and review the quarterly project summary document carefully, organize the key points, verify the formatting, and submit the final report on time without missing any details.";
+        String json = """
+            {
+              "title": "Submit report",
+              "description": "%s",
+              "category": "Work",
+              "important": false,
+              "dueDate": null,
+              "dueTime": null
+            }
+            """.formatted(longDescription);
+
+        ParsedTaskResponse result = validator.validateAndNormalize(json, morningNow, CATEGORIES);
+
+        assertTrue(result.getDescription().length() <= 150);
+        assertFalse(result.getDescription().endsWith(" "));
+        assertTrue(longDescription.startsWith(result.getDescription()));
+    }
+
+    @Test
+    void hardCapsUnbrokenDescriptionAt150Characters() {
+        String unbroken = "D".repeat(200);
+        String json = """
+            {
+              "title": "Task",
+              "description": "%s",
+              "category": null,
+              "important": false,
+              "dueDate": null,
+              "dueTime": null
+            }
+            """.formatted(unbroken);
+
+        ParsedTaskResponse result = validator.validateAndNormalize(json, morningNow, CATEGORIES);
+
+        assertEquals(150, result.getDescription().length());
+    }
+
+    @Test
     void calendarLookupContainsFourteenDaysWithWeekdays() {
         String lookup = PromptDateHelper.buildCalendarLookup(morningNow);
         String[] lines = lookup.split("\n");

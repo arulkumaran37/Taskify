@@ -3,18 +3,30 @@ import {
   IoAlertCircleOutline,
   IoCalendarOutline,
   IoCheckmarkCircleOutline,
+  IoSparklesOutline,
 } from "react-icons/io5";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import QuickAddBar from "../Components/QuickAddBar/QuickAddBar.jsx";
 import DashboardCharts from "../Components/DashboardCharts/DashboardCharts.jsx";
 import TaskCard from "../Components/TaskCard/TaskCard.jsx";
 import AddTaskPopup from "../Components/AddTaskPopUp/addtaskpopup.jsx";
+import DayPlanModal from "../Components/DayPlanModal/DayPlanModal.jsx";
 import AllTasks from "./alltasks.jsx";
+import { planMyDayWithAi } from "../api/tasksApi.js";
 import {
   getTaskDueDateTime,
   isTaskDueToday,
   isTaskOverdue,
 } from "../utils/taskDates.js";
+
+function formatLocalDateTime(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
+}
 
 const Home = ({
   tasks,
@@ -25,10 +37,18 @@ const Home = ({
   onDuplicateTask,
   onToggleComplete,
   onToggleImportant,
+  breakingDownTaskId,
+  onBreakDownTask,
+  onToggleSubtask,
+  onAddSubtask,
+  onRenameSubtask,
+  onDeleteSubtask,
 }) => {
   const [quickFilter, setQuickFilter] = useState("all");
   const [highlightedSection, setHighlightedSection] = useState(null);
   const [editingFocusTask, setEditingFocusTask] = useState(null);
+  const [planningDay, setPlanningDay] = useState(false);
+  const [dayPlan, setDayPlan] = useState(null);
 
   const todaySectionRef = useRef(null);
   const taskListRef = useRef(null);
@@ -68,6 +88,23 @@ const Home = ({
 
   const handleJumpOverdue = () => {
     flashSection("today", todaySectionRef);
+  };
+
+  const handlePlanMyDay = async () => {
+    if (planningDay) return;
+    setPlanningDay(true);
+    try {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const result = await planMyDayWithAi({
+        currentDateTime: formatLocalDateTime(new Date()),
+        timeZone,
+      });
+      setDayPlan(result);
+    } catch (err) {
+      toast.error(err?.message || "Could not generate a plan right now.");
+    } finally {
+      setPlanningDay(false);
+    }
   };
 
   const formattedDate = new Date().toLocaleDateString("en-US", {
@@ -166,7 +203,7 @@ const Home = ({
             : ""
         }`}
       >
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <IoCalendarOutline className="text-indigo-600 text-base" />
             <h3 className="text-sm font-semibold text-slate-900">
@@ -176,6 +213,25 @@ const Home = ({
               {focusTasks.length}
             </span>
           </div>
+
+          <button
+            type="button"
+            disabled={planningDay}
+            onClick={handlePlanMyDay}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs font-medium disabled:opacity-60 transition-colors"
+          >
+            {planningDay ? (
+              <>
+                <span className="w-3 h-3 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+                <span>Planning...</span>
+              </>
+            ) : (
+              <>
+                <IoSparklesOutline className="text-sm" />
+                <span>Plan my day</span>
+              </>
+            )}
+          </button>
         </div>
 
         {focusTasks.length === 0 ? (
@@ -194,6 +250,12 @@ const Home = ({
                 onDuplicate={onDuplicateTask}
                 onToggleComplete={onToggleComplete}
                 onToggleImportant={onToggleImportant}
+                onBreakDown={onBreakDownTask}
+                breakingDown={breakingDownTaskId === task.id}
+                onToggleSubtask={onToggleSubtask}
+                onAddSubtask={onAddSubtask}
+                onRenameSubtask={onRenameSubtask}
+                onDeleteSubtask={onDeleteSubtask}
               />
             ))}
           </div>
@@ -222,6 +284,12 @@ const Home = ({
           onDuplicateTask={onDuplicateTask}
           onToggleComplete={onToggleComplete}
           onToggleImportant={onToggleImportant}
+          breakingDownTaskId={breakingDownTaskId}
+          onBreakDownTask={onBreakDownTask}
+          onToggleSubtask={onToggleSubtask}
+          onAddSubtask={onAddSubtask}
+          onRenameSubtask={onRenameSubtask}
+          onDeleteSubtask={onDeleteSubtask}
           embedded
           activeFilter={quickFilter}
           onFilterChange={setQuickFilter}
@@ -244,6 +312,10 @@ const Home = ({
             return onUpdateTask?.({ ...updated, id: editingFocusTask.id });
           }}
         />
+      )}
+
+      {dayPlan && (
+        <DayPlanModal plan={dayPlan} onClose={() => setDayPlan(null)} />
       )}
     </div>
   );

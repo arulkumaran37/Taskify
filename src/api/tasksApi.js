@@ -16,6 +16,14 @@ function normalizeFromApi(task) {
     updatedAt: task.updatedAt || null,
     deleted: Boolean(task.deleted),
     deletedAt: task.deletedAt || null,
+    subtasks: Array.isArray(task.subtasks)
+      ? task.subtasks.map((s) => ({
+          id: s.id,
+          title: s.title || "",
+          done: Boolean(s.done),
+          position: typeof s.position === "number" ? s.position : 0,
+        }))
+      : [],
   };
 }
 
@@ -169,6 +177,56 @@ export async function parseTaskWithAi({
       currentDateTime,
       timeZone,
       categories,
+    }),
+  });
+}
+
+export async function duplicateTask(id) {
+  const copy = await request(`${TASKS_URL}/${id}/duplicate`, {
+    method: "POST",
+  });
+  return normalizeFromApi(copy);
+}
+
+export async function breakDownTaskWithAi(id) {
+  return request(`${API_BASE}/ai/tasks/${id}/breakdown`, {
+    method: "POST",
+  });
+}
+
+export async function addSubtask(taskId, title) {
+  return request(`${TASKS_URL}/${taskId}/subtasks`, {
+    method: "POST",
+    body: JSON.stringify({ title }),
+  });
+}
+
+export async function saveSubtasks(taskId, titles, mode = "replace") {
+  return request(`${TASKS_URL}/${taskId}/subtasks?mode=${encodeURIComponent(mode)}`, {
+    method: "PUT",
+    body: JSON.stringify({ titles }),
+  });
+}
+
+export async function updateSubtask(taskId, subtaskId, patch) {
+  return request(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deleteSubtask(taskId, subtaskId) {
+  await request(`${TASKS_URL}/${taskId}/subtasks/${subtaskId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function planMyDayWithAi({ currentDateTime, timeZone }) {
+  return request(`${API_BASE}/ai/plan-day`, {
+    method: "POST",
+    body: JSON.stringify({
+      currentDateTime,
+      timeZone,
     }),
   });
 }

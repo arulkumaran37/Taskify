@@ -29,6 +29,12 @@ const AllTasks = ({
   onDuplicateTask,
   onToggleComplete,
   onToggleImportant,
+  breakingDownTaskId,
+  onBreakDownTask,
+  onToggleSubtask,
+  onAddSubtask,
+  onRenameSubtask,
+  onDeleteSubtask,
   embedded = false,
   activeFilter,
   onFilterChange,
@@ -285,6 +291,12 @@ const AllTasks = ({
               onDuplicate={onDuplicateTask}
               onToggleComplete={onToggleComplete}
               onToggleImportant={onToggleImportant}
+              onBreakDown={onBreakDownTask}
+              breakingDown={breakingDownTaskId === task.id}
+              onToggleSubtask={onToggleSubtask}
+              onAddSubtask={onAddSubtask}
+              onRenameSubtask={onRenameSubtask}
+              onDeleteSubtask={onDeleteSubtask}
             />
           ))}
         </div>

@@ -29,3 +29,14 @@ CREATE TABLE IF NOT EXISTS tasks (
   INDEX idx_tasks_deleted (deleted),
   INDEX idx_tasks_due_date (due_date)
 );
+
+CREATE TABLE IF NOT EXISTS subtasks (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  done BIT(1) NOT NULL DEFAULT b'0',
+  position INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  INDEX idx_subtasks_task_id (task_id),
+  CONSTRAINT fk_subtasks_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+);

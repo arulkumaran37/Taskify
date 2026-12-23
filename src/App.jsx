@@ -18,11 +18,13 @@ import Sidebar from "./Components/SideBar/Sidebar.jsx";
 import NavBar from "./Components/NavBar/Navbar.jsx";
 import ProfilePage from "./Components/Profile.jsx";
 import ConfirmDialog from "./Components/ConfirmDialog/ConfirmDialog.jsx";
+import BreakdownModal from "./Components/BreakdownModal/BreakdownModal.jsx";
 import {
   fetchTasks,
   fetchTrashTasks,
   createTask,
   updateTask,
+  duplicateTask,
   deleteTask,
   toggleTaskComplete,
   toggleTaskImportant,
@@ -32,6 +34,11 @@ import {
   restoreAllTrash,
   permanentlyDeleteTask,
   emptyTrash,
+  breakDownTaskWithAi,
+  addSubtask,
+  saveSubtasks,
+  updateSubtask,
+  deleteSubtask,
 } from "./api/tasksApi.js";
 
 function App() {
@@ -43,6 +50,8 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [confirmState, setConfirmState] = useState(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
+  const [breakingDownTaskId, setBreakingDownTaskId] = useState(null);
+  const [breakdownState, setBreakdownState] = useState(null);
   const location = useLocation();
 
   const loadTasks = useCallback(async () => {
@@ -267,15 +276,118 @@ function App() {
 
   const handleDuplicateTask = useCallback(async (task) => {
     try {
-      const created = await createTask({
-        ...task,
-        title: `${task.title} (Copy)`,
-        notified: false,
-      });
+      const created = await duplicateTask(task.id);
       setTasks((prev) => [created, ...prev]);
       toast.info("Task duplicated");
     } catch (err) {
       toast.error(err?.message || "Failed to duplicate task");
+    }
+  }, []);
+
+  const handleBreakDownTask = useCallback(async (task) => {
+    if (breakingDownTaskId !== null) return;
+    setBreakingDownTaskId(task.id);
+    try {
+      const res = await breakDownTaskWithAi(task.id);
+      setBreakdownState({
+        task,
+        suggestions: Array.isArray(res?.subtasks) ? res.subtasks : [],
+      });
+    } catch (err) {
+      toast.error(err?.message || "Could not break down task");
+    } finally {
+      setBreakingDownTaskId(null);
+    }
+  }, [breakingDownTaskId]);
+
+  const handleSaveSubtasks = useCallback(async (taskId, titles, mode) => {
+    try {
+      const updatedList = await saveSubtasks(taskId, titles, mode);
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === taskId ? { ...task, subtasks: updatedList } : task
+        )
+      );
+      toast.success("Subtasks saved");
+      return true;
+    } catch (err) {
+      toast.error(err?.message || "Failed to save subtasks");
+      return false;
+    }
+  }, []);
+
+  const handleAddSubtask = useCallback(async (taskId, title) => {
+    try {
+      const created = await addSubtask(taskId, title);
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === taskId
+            ? { ...task, subtasks: [...(task.subtasks || []), created] }
+            : task
+        )
+      );
+      return true;
+    } catch (err) {
+      toast.error(err?.message || "Failed to add subtask");
+      return false;
+    }
+  }, []);
+
+  const handleToggleSubtask = useCallback(async (taskId, subtaskId, done) => {
+    try {
+      const updated = await updateSubtask(taskId, subtaskId, { done });
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === taskId
+            ? {
+                ...task,
+                subtasks: (task.subtasks || []).map((s) =>
+                  s.id === subtaskId ? { ...s, done: Boolean(updated.done) } : s
+                ),
+              }
+            : task
+        )
+      );
+    } catch (err) {
+      toast.error(err?.message || "Failed to update subtask");
+    }
+  }, []);
+
+  const handleRenameSubtask = useCallback(async (taskId, subtaskId, title) => {
+    try {
+      const updated = await updateSubtask(taskId, subtaskId, { title });
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === taskId
+            ? {
+                ...task,
+                subtasks: (task.subtasks || []).map((s) =>
+                  s.id === subtaskId ? { ...s, title: updated.title } : s
+                ),
+              }
+            : task
+        )
+      );
+    } catch (err) {
+      toast.error(err?.message || "Failed to rename subtask");
+    }
+  }, []);
+
+  const handleDeleteSubtask = useCallback(async (taskId, subtaskId) => {
+    try {
+      await deleteSubtask(taskId, subtaskId);
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === taskId
+            ? {
+                ...task,
+                subtasks: (task.subtasks || []).filter((s) => s.id !== subtaskId),
+              }
+            : task
+        )
+      );
+    } catch (err) {
+      toast.error(err?.message || "Failed to delete subtask");
     }
   }, []);
 
@@ -326,6 +438,12 @@ function App() {
     onToggleComplete: handleToggleComplete,
     onToggleImportant: handleToggleImportant,
     onClearCompleted: requestClearCompleted,
+    breakingDownTaskId,
+    onBreakDownTask: handleBreakDownTask,
+    onToggleSubtask: handleToggleSubtask,
+    onAddSubtask: handleAddSubtask,
+    onRenameSubtask: handleRenameSubtask,
+    onDeleteSubtask: handleDeleteSubtask,
   };
 
   return (
@@ -443,6 +561,15 @@ function App() {
           if (!confirmBusy) setConfirmState(null);
         }}
       />
+
+      {breakdownState && (
+        <BreakdownModal
+          task={breakdownState.task}
+          initialSuggestions={breakdownState.suggestions}
+          onClose={() => setBreakdownState(null)}
+          onSave={handleSaveSubtasks}
+        />
+      )}
 
       <ToastContainer
         position="bottom-right"

@@ -15,6 +15,12 @@ function ImportantTasks({
   onDuplicateTask,
   onToggleComplete,
   onToggleImportant,
+  breakingDownTaskId,
+  onBreakDownTask,
+  onToggleSubtask,
+  onAddSubtask,
+  onRenameSubtask,
+  onDeleteSubtask,
 }) {
   const [editingTask, setEditingTask] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -135,6 +141,12 @@ function ImportantTasks({
               onDuplicate={onDuplicateTask}
               onToggleComplete={onToggleComplete}
               onToggleImportant={onToggleImportant}
+              onBreakDown={onBreakDownTask}
+              breakingDown={breakingDownTaskId === task.id}
+              onToggleSubtask={onToggleSubtask}
+              onAddSubtask={onAddSubtask}
+              onRenameSubtask={onRenameSubtask}
+              onDeleteSubtask={onDeleteSubtask}
             />
           ))}
         </div>

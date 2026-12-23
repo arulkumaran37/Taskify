@@ -27,6 +27,9 @@ Set your MySQL credentials via environment variables (or edit `src/main/resource
 | `DB_PASSWORD` | *(empty — set via env var)* |
 | `PORT` | `8080` |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3000` |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` |
+| `OLLAMA_MODEL` | `qwen3.5:4b` |
+| `OLLAMA_TIMEOUT_SECONDS` | `60` |
 
 ### PowerShell example
 
@@ -66,6 +69,22 @@ Base path: `/api/tasks`
 | `PATCH` | `/api/tasks/trash/restore-all` | Restore all tasks from Trash |
 | `DELETE` | `/api/tasks/{id}/permanent` | Permanently delete a task |
 | `DELETE` | `/api/tasks/trash` | Empty Trash permanently |
+| `POST` | `/api/tasks/{id}/duplicate` | Duplicate task and copy subtasks as not done |
+| `POST` | `/api/tasks/{taskId}/subtasks` | Add a subtask |
+| `PUT` | `/api/tasks/{taskId}/subtasks?mode=replace\|append` | Save subtasks list |
+| `PATCH` | `/api/tasks/{taskId}/subtasks/{subtaskId}` | Rename or toggle a subtask |
+| `DELETE` | `/api/tasks/{taskId}/subtasks/{subtaskId}` | Delete a subtask |
+| `POST` | `/api/ai/parse-task` | Parse natural language quick add (saves nothing) |
+| `POST` | `/api/ai/tasks/{id}/breakdown` | Suggest 4–6 subtasks (saves nothing) |
+| `POST` | `/api/ai/plan-day` | Suggest day plan (read-only) |
+
+## Tests
+
+Run all unit, mocked MVC, and H2 JPA integration tests without MySQL or Ollama:
+
+```powershell
+mvn test
+```
 
 ### Sample Request Body (`POST /api/tasks`)
 

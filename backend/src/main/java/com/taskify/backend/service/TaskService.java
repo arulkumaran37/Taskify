@@ -2,7 +2,9 @@ package com.taskify.backend.service;
 
 import com.taskify.backend.dto.TaskRequest;
 import com.taskify.backend.exception.ResourceNotFoundException;
+import com.taskify.backend.model.Subtask;
 import com.taskify.backend.model.Task;
+import com.taskify.backend.repository.SubtaskRepository;
 import com.taskify.backend.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +17,11 @@ import java.util.Objects;
 public class TaskService {
 
     private final TaskRepository taskRepository;
+    private final SubtaskRepository subtaskRepository;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, SubtaskRepository subtaskRepository) {
         this.taskRepository = taskRepository;
+        this.subtaskRepository = subtaskRepository;
     }
 
     @Transactional(readOnly = true)
@@ -40,7 +44,7 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public Task getTaskById(Long id) {
-        return taskRepository.findById(id)
+        return taskRepository.findByIdWithSubtasks(id)
             .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
     }
 
@@ -66,6 +70,35 @@ public class TaskService {
             existing.setNotified(request.getNotified());
         }
         return taskRepository.save(existing);
+    }
+
+    @Transactional
+    public Task duplicateTask(Long id) {
+        Task original = getTaskById(id);
+        Task copy = new Task();
+        copy.setTitle(truncateTitle(original.getTitle() + " (Copy)"));
+        copy.setDescription(original.getDescription());
+        copy.setStatus(original.getStatus());
+        copy.setImportant(Boolean.TRUE.equals(original.getImportant()));
+        copy.setCategory(original.getCategory());
+        copy.setDueDate(original.getDueDate());
+        copy.setDueTime(original.getDueTime());
+        copy.setNotified(false);
+        copy.setDeleted(false);
+        copy.setDeletedAt(null);
+        if ("Completed".equals(original.getStatus())) {
+            copy.setCompletedAt(LocalDateTime.now());
+        }
+
+        List<Subtask> sourceSubtasks = original.getSubtasks();
+        if (sourceSubtasks != null) {
+            for (int i = 0; i < sourceSubtasks.size(); i++) {
+                Subtask src = sourceSubtasks.get(i);
+                copy.getSubtasks().add(new Subtask(copy, src.getTitle(), false, i));
+            }
+        }
+
+        return taskRepository.save(copy);
     }
 
     @Transactional
@@ -125,7 +158,12 @@ public class TaskService {
 
     @Transactional
     public void emptyTrash() {
-        taskRepository.deleteByDeletedTrue();
+        subtaskRepository.deleteByTaskDeletedTrue();
+        taskRepository.deleteAllDeleted();
+    }
+
+    private String truncateTitle(String value) {
+        return value.length() > 200 ? value.substring(0, 200).trim() : value;
     }
 
     private void applyRequest(Task task, TaskRequest request) {

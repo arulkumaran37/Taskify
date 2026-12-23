@@ -21,7 +21,7 @@ import java.util.List;
 public class ParsedTaskValidator {
 
     private static final int MAX_TITLE_LENGTH = 200;
-    private static final int MAX_DESCRIPTION_LENGTH = 5000;
+    private static final int MAX_DESCRIPTION_LENGTH = 150;
     private static final int MAX_CATEGORY_LENGTH = 50;
 
     private static final DateTimeFormatter STRICT_DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd")
@@ -74,7 +74,7 @@ public class ParsedTaskValidator {
         }
         title = truncate(title, MAX_TITLE_LENGTH);
 
-        String description = truncateNullable(readNullableText(root, "description"), MAX_DESCRIPTION_LENGTH);
+        String description = truncateDescription(readNullableText(root, "description"), MAX_DESCRIPTION_LENGTH);
         String category = normalizeCategory(readNullableText(root, "category"), allowedCategories);
         boolean important = root.has("important") && root.get("important").isBoolean()
             && root.get("important").asBoolean();
@@ -153,11 +153,21 @@ public class ParsedTaskValidator {
         return value.length() > maxLength ? value.substring(0, maxLength).trim() : value;
     }
 
-    private String truncateNullable(String value, int maxLength) {
+    private String truncateDescription(String value, int maxLength) {
         if (value == null) {
             return null;
         }
-        String trimmed = truncate(value, maxLength);
-        return trimmed.isEmpty() ? null : trimmed;
+        String collapsed = value.replaceAll("\\s+", " ").trim();
+        if (collapsed.isEmpty()) {
+            return null;
+        }
+        if (collapsed.length() <= maxLength) {
+            return collapsed;
+        }
+        int lastSpace = collapsed.lastIndexOf(' ', maxLength);
+        String cut = lastSpace > maxLength / 2
+            ? collapsed.substring(0, lastSpace)
+            : collapsed.substring(0, maxLength);
+        return cut.trim();
     }
 }

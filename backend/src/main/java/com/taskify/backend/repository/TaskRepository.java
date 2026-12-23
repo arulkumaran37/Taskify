@@ -9,12 +9,14 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
     @Query("""
-        SELECT t FROM Task t
+        SELECT DISTINCT t FROM Task t
+        LEFT JOIN FETCH t.subtasks
         WHERE (t.deleted = false OR t.deleted IS NULL)
           AND (:status IS NULL OR t.status = :status)
           AND (:important IS NULL OR t.important = :important)
@@ -34,6 +36,13 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     );
 
     @Query("""
+        SELECT DISTINCT t FROM Task t
+        LEFT JOIN FETCH t.subtasks
+        WHERE t.id = :id
+    """)
+    Optional<Task> findByIdWithSubtasks(@Param("id") Long id);
+
+    @Query("""
         SELECT DISTINCT t.category FROM Task t
         WHERE (t.deleted = false OR t.deleted IS NULL)
           AND t.category IS NOT NULL
@@ -42,9 +51,15 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     """)
     List<String> findDistinctCategories();
 
+    @Query("""
+        SELECT DISTINCT t FROM Task t
+        LEFT JOIN FETCH t.subtasks
+        WHERE t.deleted = true
+        ORDER BY t.deletedAt DESC
+    """)
     List<Task> findByDeletedTrueOrderByDeletedAtDesc();
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE Task t
         SET t.deleted = true, t.deletedAt = :now
@@ -52,9 +67,11 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     """)
     int softDeleteByStatus(@Param("status") String status, @Param("now") LocalDateTime now);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Task t SET t.deleted = false, t.deletedAt = NULL WHERE t.deleted = true")
     int restoreAllDeleted();
 
-    void deleteByDeletedTrue();
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Task t WHERE t.deleted = true")
+    int deleteAllDeleted();
 }
