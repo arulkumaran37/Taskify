@@ -155,3 +155,20 @@ export async function emptyTrash() {
     method: "DELETE",
   });
 }
+
+export async function parseTaskWithAi({
+  text,
+  currentDateTime,
+  timeZone,
+  categories,
+}) {
+  return request(`${API_BASE}/ai/parse-task`, {
+    method: "POST",
+    body: JSON.stringify({
+      text,
+      currentDateTime,
+      timeZone,
+      categories,
+    }),
+  });
+}

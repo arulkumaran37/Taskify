@@ -5,7 +5,7 @@ import {
   IoCheckmarkCircleOutline,
 } from "react-icons/io5";
 import { Link } from "react-router-dom";
-import AddTasks from "../Components/AddTasks/addtasks.jsx";
+import QuickAddBar from "../Components/QuickAddBar/QuickAddBar.jsx";
 import DashboardCharts from "../Components/DashboardCharts/DashboardCharts.jsx";
 import TaskCard from "../Components/TaskCard/TaskCard.jsx";
 import AddTaskPopup from "../Components/AddTaskPopUp/addtaskpopup.jsx";
@@ -200,8 +200,8 @@ const Home = ({
         )}
       </section>
 
-      {/* Quick add banner */}
-      <AddTasks onTaskCreate={onCreateTask} />
+      {/* Natural language quick add */}
+      <QuickAddBar tasks={tasks} onCreateTask={onCreateTask} />
 
       {/* Full task list */}
       <div

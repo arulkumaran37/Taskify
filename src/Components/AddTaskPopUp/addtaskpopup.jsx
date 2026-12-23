@@ -9,32 +9,42 @@ import {
 } from "react-icons/io5";
 import { PRESET_CATEGORIES, getCategoryStyle } from "../../constants/categories.js";
 
-function buildInitialTask(taskToEdit) {
-  if (!taskToEdit) {
-    return {
-      title: "",
-      description: "",
-      status: "Inprogress",
-      important: false,
-      category: "",
-      dueDate: "",
-      dueTime: "",
-    };
+const EMPTY_TASK = {
+  title: "",
+  description: "",
+  status: "Inprogress",
+  important: false,
+  category: "",
+  dueDate: "",
+  dueTime: "",
+};
+
+function buildInitialTask(taskToEdit, initialValues) {
+  const source = taskToEdit || initialValues;
+  if (!source) {
+    return { ...EMPTY_TASK };
   }
   return {
-    ...taskToEdit,
-    title: taskToEdit.title || "",
-    description: taskToEdit.description || "",
-    status: taskToEdit.status || "Inprogress",
-    important: taskToEdit.important === "Yes" || taskToEdit.important === true,
-    category: taskToEdit.category || "",
-    dueDate: taskToEdit.dueDate || "",
-    dueTime: taskToEdit.dueTime || "",
+    ...(taskToEdit ? taskToEdit : {}),
+    title: source.title || "",
+    description: source.description || "",
+    status: taskToEdit ? source.status || "Inprogress" : "Inprogress",
+    important: source.important === "Yes" || source.important === true,
+    category: source.category || "",
+    dueDate: source.dueDate || "",
+    dueTime: source.dueTime ? String(source.dueTime).slice(0, 5) : "",
   };
 }
 
-const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
-  const initialTask = useMemo(() => buildInitialTask(taskToEdit), [taskToEdit]);
+const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit, initialValues }) => {
+  const initialTask = useMemo(
+    () => buildInitialTask(taskToEdit, initialValues),
+    [taskToEdit, initialValues]
+  );
+  const cleanBaseline = useMemo(
+    () => (taskToEdit ? initialTask : EMPTY_TASK),
+    [taskToEdit, initialTask]
+  );
   const [task, setTask] = useState(initialTask);
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -54,15 +64,15 @@ const AddTaskPopup = ({ onClose, onTaskCreate, taskToEdit }) => {
 
   const isDirty = useMemo(() => {
     return (
-      task.title !== initialTask.title ||
-      task.description !== initialTask.description ||
-      task.status !== initialTask.status ||
-      task.important !== initialTask.important ||
-      task.category !== initialTask.category ||
-      task.dueDate !== initialTask.dueDate ||
-      task.dueTime !== initialTask.dueTime
+      task.title !== cleanBaseline.title ||
+      task.description !== cleanBaseline.description ||
+      task.status !== cleanBaseline.status ||
+      task.important !== cleanBaseline.important ||
+      task.category !== cleanBaseline.category ||
+      task.dueDate !== cleanBaseline.dueDate ||
+      task.dueTime !== cleanBaseline.dueTime
     );
-  }, [task, initialTask]);
+  }, [task, cleanBaseline]);
 
   const requestClose = () => {
     if (saving) return;
