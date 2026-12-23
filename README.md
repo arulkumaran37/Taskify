@@ -4,21 +4,14 @@ A full-stack task manager built with **React**, **Spring Boot**, **MySQL**, and 
 
 ## Screenshots
 
-Save 4 screenshots in `docs/screenshots/` and uncomment the image tags below:
-
-<!--
 ### Dashboard
 ![Taskify Dashboard](docs/screenshots/dashboard.png)
-
-### Natural Language Quick Add
-![AI Quick Add](docs/screenshots/quick-add.png)
 
 ### AI Task Breakdown & Subtasks
 ![AI Task Breakdown](docs/screenshots/breakdown.png)
 
 ### Plan My Day
-![Plan My Day](docs/screenshots/plan-my-day.png)
--->
+![Plan My Day](docs/screenshots/planmyday.png)
 
 ## Features
 
