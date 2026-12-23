@@ -7,15 +7,36 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build output
 node_modules
 dist
 dist-ssr
-*.local
+backend/target
+target
 
-# Editor directories and files
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+*.local
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-secret.properties
+
+# Java / Maven / IDE files
+*.class
+*.jar
+*.war
+*.ear
+.classpath
+.project
+.settings
+.springBeans
+.sts4-cache
+.mvn/timing.properties
 .vscode/*
 !.vscode/extensions.json
 .idea
+*.iml
 .DS_Store
 *.suo
 *.ntvs*
